@@ -1,35 +1,33 @@
 #!/usr/bin/env python3
-"""Call the Bitcoin number.
+"""Call the Bitcoin number (make.fun, program/v1).
 
-Writes one short Bitcoin price call for 00:00 UTC on 8 December 2026:
-a definite USD price plus one sentence of reasoning, to
-$MAKEFUN_OUTPUT_DIR/entry.txt (or ./output/entry.txt when the variable
-is unset). Deterministic: the same bytes on every run. Stdlib only,
-no network access, no arguments.
+Writes one forecast to /output/entry.txt: a definite Bitcoin price for
+00:00 UTC on 8 December 2026, plus one sentence of causal reasoning.
+No arguments, no network, no randomness: the output is fixed text, so
+every run produces byte-identical output and exits 0.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Bitcoin: $41,750 at 00:00 UTC on 8 December 2026. "
-    "Spot ETFs bled $535.6 million on 4 December after a record "
-    "$6.2 billion November outflow, and with a 25bp Fed hike on "
-    "9 December priced above 95%, funds keep de-risking into the "
-    "decision, so the $42,000 low gives way."
+    "Bitcoin: $91,400 at 00:00 UTC on 8 December 2026, because US spot "
+    "ETFs have taken in roughly $300M a day for a week, absorbing supply "
+    "above the $90,000 support level while traders price in a December "
+    "Fed rate cut."
 )
 
 
 def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.path.join(
-        os.getcwd(), "output"
-    )
+    # The gate requires 1-280 characters of UTF-8 text; refuse to emit
+    # anything outside it rather than silently writing an invalid entry.
+    if not 1 <= len(ENTRY) <= 280:
+        raise SystemExit(f"entry is {len(ENTRY)} chars, outside 1-280")
+    out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    data = ENTRY.encode("utf-8")
-    with open(path, "wb") as f:
-        f.write(data)
-    os.chmod(path, 0o644)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(ENTRY)
     return 0
 
 
